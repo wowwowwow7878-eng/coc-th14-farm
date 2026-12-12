@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17202c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>COC TH14 Farm Assistant</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#1a2330;--line:#2d3a4b;--muted:#a8b4c4;--accent:#f0b84b;--green:#73d6a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef3f8;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+header{padding:26px max(18px,calc((100% - 1100px)/2));background:linear-gradient(120deg,#202e40,#17202c);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:25px}header p{margin:6px 0 0;color:var(--muted)}
+main{max-width:1100px;margin:22px auto;padding:0 16px;display:grid;gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}
+h2{font-size:17px;margin:0 0 13px}label{display:block;color:var(--muted);font-size:13px;margin:9px 0 4px}
+input,select,textarea{width:100%;background:#101821;color:#eef3f8;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+button{background:var(--accent);color:#20190b;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;margin-top:10px}
+button.secondary{background:#334356;color:#eef3f8}button.danger{background:#6b3037;color:white}
+.metric{font-size:23px;font-weight:750}.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted)}
+.notice{border-left:3px solid var(--accent);padding:10px 12px;background:#29271f;border-radius:6px;color:#e9dfc7}
+.good{color:var(--green)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+small{color:var(--muted)}
+@media(max-width:600px){header{padding:20px 16px}.metric{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+<h1>⚔ COC FARM ASSISTANT — TH14</h1>
+<p>Bảng điều khiển farm tài nguyên & lập kế hoạch nâng cấp • Dùng offline trên PC hoặc điện thoại</p>
+</header>
+<main>
+<div class="notice"><b>Lưu ý:</b> Đây là công cụ đồng hành, không tự điều khiển BlueStacks, không tự tìm trận/triển khai quân hay bấm nâng cấp trong game. Các thao tác đó cần bạn thực hiện trong Clash of Clans.</div>
+<section class="grid">
+<div class="panel"><div class="muted">Vàng hiện có</div><div class="metric" id="goldView">0</div><label>Cập nhật số vàng</label><input id="gold" type="number" min="0" placeholder="Ví dụ: 8500000"></div>
+<div class="panel"><div class="muted">Elixir hiện có</div><div class="metric" id="elixirView">0</div><label>Cập nhật Elixir</label><input id="elixir" type="number" min="0" placeholder="Ví dụ: 6200000"></div>
+<div class="panel"><div class="muted">Dark Elixir hiện có</div><div class="metric" id="darkView">0</div><label>Cập nhật Dark Elixir</label><input id="dark" type="number" min="0" placeholder="Ví dụ: 85000"></div>
+</section>
+<section class="panel">
+<h2>📈 Nhật ký trận farm</h2>
+<div class="row">
+<div><label>Vàng kiếm được</label><input id="gainGold" type="number" min="0" value="0"></div>
+<div><label>Elixir kiếm được</label><input id="gainElixir" type="number" min="0" value="0"></div>
+<div><label>Dark Elixir kiếm được</label><input id="gainDark" type="number" min="0" value="0"></div>
+<div><label>Chi phí tìm trận / quân (ước tính)</label><input id="cost" type="number" min="0" value="0"></div>
+</div>
+<button onclick="addRaid()">Lưu trận farm</button>
+<table><thead><tr><th>Thời điểm</th><th>Vàng ròng</th><th>Elixir</th><th>DE</th></tr></thead><tbody id="raidRows"><tr><td colspan="4" class="muted">Chưa có dữ liệu.</td></tr></tbody></table>
+<p class="muted" id="farmSummary">Chưa có trận farm được ghi nhận.</p>
+</section>
+<section class="grid">
+<div class="panel">
+<h2>🏗 Danh sách nâng cấp</h2>
+<label>Tên công trình / quân / phép</label><input id="upName" placeholder="Ví dụ: Laboratory">
+<div class="row"><div><label>Loại tài nguyên</label><select id="upType"><option>Vàng</option><option>Elixir</option><option>Dark Elixir</option></select></div><div><label>Chi phí</label><input id="upCost" type="number" min="0" placeholder="Chi phí nâng cấp"></div></div>
+<label>Ưu tiên</label><select id="upPriority"><option value="1">1 — Cao nhất</option><option value="2">2 — Trung bình</option><option value="3">3 — Thấp</option></select>
+<button onclick="addUpgrade()">Thêm vào hàng đợi</button>
+<table><thead><tr><th>Ưu tiên</th><th>Hạng mục</th><th>Chi phí</th><th></th></tr></thead><tbody id="upgradeRows"><tr><td colspan="4" class="muted">Chưa có mục nâng cấp.</td></tr></tbody></table>
+</div>
+<div class="panel">
+<h2>🎯 Quy tắc ưu tiên TH14</h2>
+<ol>
+<li><b>Laboratory:</b> ưu tiên nghiên cứu đội quân farm bạn thường dùng.</li>
+<li><b>Army Camps:</b> tăng sức chứa quân.</li>
+<li><b>Clan Castle:</b> tăng sức chứa quân tiếp viện.</li>
+<li><b>Barracks / Spell Factory:</b> mở khóa hoặc cải thiện lựa chọn quân, phép.</li>
+<li><b>Heroes:</b> nâng đều khi có Dark Elixir và thợ xây.</li>
+<li><b>Storages & collectors:</b> nâng khi cần sức chứa hoặc tăng thu nhập thụ động.</li>
+<li><b>Defenses / traps / walls:</b> sắp theo tài nguyên dư và mục tiêu chiến thuật.</li>
+</ol>
+<small>Thứ tự chính xác còn phụ thuộc cấp hiện tại, đội hình farm và số Builder đang rảnh.</small>
+</div>
+</section>
+<section class="panel">
+<h2>🛡 Đội quân farm đang dùng</h2>
+<label>Ghi chú đội hình / số lượng quân / phép</label>
+<textarea id="army" rows="3" placeholder="Ví dụ: Sneaky Goblins, Jump, Invisibility... hoặc đội hình hiện tại của bạn"></textarea>
+<label>Mục tiêu farm</label><select id="target"><option>Ưu tiên vàng</option><option>Ưu tiên Elixir</option><option>Ưu tiên Dark Elixir</option><option>Cân bằng 3 tài nguyên</option></select>
+<button onclick="saveArmy()">Lưu thiết lập</button>
+<span class="muted" id="armySaved"></span>
+</section>
+<div class="actions"><button class="secondary" onclick="exportData()">Xuất bản sao lưu JSON</button><button class="danger" onclick="resetAll()">Xóa toàn bộ dữ liệu</button></div>
+<p class="muted">Dữ liệu được lưu trong bộ nhớ trình duyệt trên thiết bị này. Xuất bản sao lưu định kỳ nếu bạn đổi máy hoặc xóa dữ liệu trình duyệt.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), key='coc_th14_assistant_v1';
+let state=JSON.parse(localStorage.getItem(key)||'{"resources":{"gold":0,"elixir":0,"dark":0},"raids":[],"upgrades":[],"army":"","target":"Ưu tiên vàng"}');
+const fmt=n=>Number(n||0).toLocaleString('vi-VN');
+function save(){localStorage.setItem(key,JSON.stringify(state));render()}
+function render(){
+ ['gold','elixir','dark'].forEach(k=>{$(k).value=state.resources[k]||0;$(k+'View').textContent=fmt(state.resources[k])});
+ $('raidRows').innerHTML=state.raids.length?state.raids.slice().reverse().map(r=>`<tr><td>${r.time}</td><td class="${r.gold>=0?'good':''}">${fmt(r.gold)}</td><td>${fmt(r.elixir)}</td><td>${fmt(r.dark)}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">Chưa có dữ liệu.</td></tr>';
+ let sum=state.raids.reduce((a,r)=>a+r.gold,0);$('farmSummary').textContent=`${state.raids.length} trận đã lưu • Vàng ròng cộng dồn: ${fmt(sum)}`;
+ $('upgradeRows').innerHTML=state.upgrades.length?state.upgrades.slice().sort((a,b)=>a.priority-b.priority).map((u,i)=>`<tr><td>${u.priority}</td><td>${esc(u.name)}<br><small>${u.type}</small></td><td>${fmt(u.cost)}</td><td><button class="danger" onclick="removeUpgrade(${i})">Xóa</button></td></tr>`).join(''):'<tr><td colspan="4" class="muted">Chưa có mục nâng cấp.</td></tr>';
+ $('army').value=state.army||'';$('target').value=state.target||'Ưu tiên vàng';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+['gold','elixir','dark'].forEach(k=>$(k).addEventListener('change',()=>{state.resources[k]=Math.max(0,Number($(k).value)||0);save()}));
+function addRaid(){let g=Number($('gainGold').value)||0,e=Number($('gainElixir').value)||0,d=Number($('gainDark').value)||0,c=Number($('cost').value)||0;state.resources.gold+=Math.max(0,g-c);state.resources.elixir+=e;state.resources.dark+=d;state.raids.push({time:new Date().toLocaleString('vi-VN'),gold:g-c,elixir:e,dark:d});save()}
+function addUpgrade(){let name=$('upName').value.trim(),cost=Number($('upCost').value)||0;if(!name||cost<=0){alert('Nhập tên hạng mục và chi phí hợp lệ.');return}state.upgrades.push({name,cost,type:$('upType').value,priority:Number($('upPriority').value)});$('upName').value='';$('upCost').value='';save()}
+function removeUpgrade(i){state.upgrades.splice(i,1);save()}
+function saveArmy(){state.army=$('army').value;state.target=$('target').value;save();$('armySaved').textContent='Đã lưu.'}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='coc-th14-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function resetAll(){if(confirm('Xóa toàn bộ dữ liệu đã lưu trên thiết bị này?')){localStorage.removeItem(key);state={resources:{gold:0,elixir:0,dark:0},raids:[],upgrades:[],army:'',target:'Ưu tiên vàng'};save()}}
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>
